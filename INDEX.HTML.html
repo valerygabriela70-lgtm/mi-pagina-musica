@@ -1,0 +1,158 @@
+ <!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Página de Amor 💖</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-100 via-pink-100 to-fuchsia-100 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <section class="bg-white/80 dark:bg-white/10 backdrop-blur rounded-2xl shadow-xl p-6 sm:p-8">
+      <header class="flex flex-col items-center gap-2 text-center">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Nuestra Página de Amor 💞</h1>
+        <p class="text-sm text-gray-600 dark:text-gray-300">Agrega tu enlace de Spotify, genera un QR, escribe un mensaje especial, elige una fecha, sube fotos y ¡comparte tu amor! 💌</p>
+      </header>
+
+      <!-- Spotify + QR -->
+      <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-4">
+          <label class="block text-sm font-medium">Enlace de Spotify</label>
+          <div class="flex gap-2">
+            <input id="spotifyUrl" type="url" placeholder="https://open.spotify.com/track/..." class="flex-1 rounded-xl border border-gray-300 dark:border-white/20 bg-white/70 dark:bg-white/5 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+            <button id="btnQR" class="rounded-xl px-4 py-2 bg-pink-500 hover:bg-pink-600 text-white font-semibold shadow">Generar QR</button>
+          </div>
+          <div class="rounded-2xl border dark:border-white/10 p-3 flex items-center justify-center bg-white/60 dark:bg-white/5 min-h-[184px]">
+            <div id="qrcode"></div>
+          </div>
+          <button id="btnDescargarQR" class="hidden w-full rounded-xl px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow">Descargar QR</button>
+        </div>
+
+        <div class="space-y-4">
+          <label class="block text-sm font-medium">Vista previa de Spotify</label>
+          <div class="aspect-video w-full overflow-hidden rounded-2xl border dark:border-white/10 bg-black/5">
+            <iframe id="spotifyEmbed" class="w-full h-full" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje especial -->
+      <div class="mt-10 space-y-2">
+        <label class="block text-sm font-medium">Mensaje especial</label>
+        <textarea id="mensaje" rows="3" maxlength="500" placeholder="Escribe algo bonito aquí…" class="w-full rounded-xl border border-gray-300 dark:border-white/20 bg-white/70 dark:bg-white/5 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+        <div class="flex justify-between text-xs text-gray-500"><span>Máx. 500 caracteres</span><span id="contador">0/500</span></div>
+      </div>
+
+      <!-- Fecha & contador de días -->
+      <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+        <div class="space-y-2">
+          <label for="fecha" class="block text-sm font-medium">Nuestra fecha</label>
+          <input id="fecha" type="date" class="w-full rounded-xl border border-gray-300 dark:border-white/20 bg-white/70 dark:bg-white/5 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-400" />
+        </div>
+        <div class="space-y-2">
+          <p class="text-sm font-medium">Tiempo juntos</p>
+          <div class="rounded-2xl border dark:border-white/10 bg-white/60 dark:bg-white/5 p-4 flex flex-wrap gap-3 items-center">
+            <div class="text-3xl font-extrabold" id="diasJuntos">—</div>
+            <div class="text-gray-600 dark:text-gray-300">días</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galería -->
+      <div class="mt-10 space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="block text-sm font-medium">Galería (máx. 5 fotos)</label>
+          <button id="btnLimpiarFotos" class="text-xs underline text-rose-600 hover:text-rose-700">Quitar todas</button>
+        </div>
+        <input id="fotos" type="file" accept="image/*" multiple class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-xl file:border-0 file:bg-pink-500 file:px-4 file:py-2 file:text-white hover:file:bg-pink-600" />
+        <div id="galeria" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Footer acciones -->
+      <div class="mt-10 flex flex-wrap gap-3 justify-end">
+        <button id="btnGuardar" class="rounded-xl px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Guardar</button>
+        <button id="btnRestaurar" class="rounded-xl px-4 py-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold shadow">Restaurar</button>
+        <button id="btnCompartir" class="rounded-xl px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow flex items-center gap-2">📤 Compartir</button>
+      </div>
+    </section>
+    <footer class="text-center text-xs text-gray-500 mt-6">Hecho con 💗 — Funciona 100% en tu navegador.</footer>
+  </main>
+
+  <script>
+    const $ = (s)=>document.querySelector(s);
+
+    // Contador mensaje
+    const mensaje = $('#mensaje');
+    const contador = $('#contador');
+    mensaje.addEventListener('input', ()=>{contador.textContent = `${mensaje.value.length}/500`;});
+
+    // Fecha y contador de días
+    const fecha = $('#fecha');
+    const diasJuntos = $('#diasJuntos');
+    function calcDias(){
+      if(!fecha.value){diasJuntos.textContent = '—';return;}
+      const start=new Date(fecha.value+'T00:00:00');
+      const now=new Date();
+      const diffMs=now.setHours(0,0,0,0)-start.getTime();
+      const dias=Math.floor(diffMs/(1000*60*60*24));
+      diasJuntos.textContent=isFinite(dias)&&dias>=0?dias:'—';
+    }
+    fecha.addEventListener('change',calcDias);
+
+    // QR
+    const spotifyUrl = $('#spotifyUrl');
+    const spotifyEmbed = $('#spotifyEmbed');
+    const qrcodeContainer = $('#qrcode');
+    let qrInstance = null;
+
+    function makeQR(text){
+      qrcodeContainer.innerHTML = "";
+      qrInstance = new QRCode(qrcodeContainer, { text, width: 176, height: 176 });
+      $('#btnDescargarQR').classList.remove('hidden');
+    }
+
+    $('#btnQR').addEventListener('click', ()=>{
+      const url = spotifyUrl.value.trim();
+      if(!url){ alert('Pega un enlace de Spotify primero.'); return; }
+      makeQR(url);
+      // Si es enlace válido de Spotify, actualizar vista previa
+      if(url.includes('open.spotify.com')){
+        const embedUrl = url.replace('/track/', '/embed/track/').replace('/album/', '/embed/album/').replace('/playlist/', '/embed/playlist/');
+        spotifyEmbed.src = embedUrl;
+      }
+    });
+
+    // Descargar QR
+    $('#btnDescargarQR').addEventListener('click', ()=>{
+      const canvas = qrcodeContainer.querySelector('canvas');
+      if(!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'qr-spotify.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // Compartir
+    const btnCompartir = $('#btnCompartir');
+    btnCompartir.addEventListener('click', ()=>{
+      const texto = mensaje.value || '💖 Mira nuestra página de amor 💖';
+      const url = window.location.href;
+      const shareText = `${texto}\n${url}`;
+      if (navigator.share) {
+        navigator.share({ title: 'Nuestra página de amor 💌', text: texto, url });
+      } else {
+        const encoded = encodeURIComponent(shareText);
+        const whatsapp = `https://wa.me/?text=${encoded}`;
+        const ig = `https://www.instagram.com/direct/new/?text=${encoded}`;
+        if(confirm('¿Quieres compartir en WhatsApp? (Cancelar abrirá Instagram)')){
+          window.open(whatsapp, '_blank');
+        } else {
+          window.open(ig, '_blank');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
